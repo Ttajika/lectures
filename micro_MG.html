@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>初級ミクロ経済学 — 2027年度</title>
+<!-- 配布用 PDF（slide-print.js が表紙と印刷用表示にダウンロードボタンを出す。作り直しは make-pdf.sh）
+     data-filter は印刷範囲（PRINT_FILTERS のキー），data-label はボタンの名前 -->
+<meta name="handout-pdf" content="pdf/初級ミクロ経済学1 — 2027年度版.pdf" data-filter="micro1" data-label="ミクロ1">
+<meta name="handout-pdf" content="pdf/初級ミクロ経済学2 — 2027年度版.pdf" data-filter="micro2" data-label="ミクロ2">
 <script>
 window.MathJax = {
   tex: {
@@ -799,6 +803,8 @@ body.print-mode .fab-pen { display: none !important; }
   .slide-area { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 }
 </style>
+<!-- 印刷用表示の追加設定（slide-print.css / slide-print.js） -->
+<link rel="stylesheet" href="slide-print.css">
 </head>
 <body class="slide-mode">
 
@@ -1954,7 +1960,9 @@ function enterPrintMode() {
   mode = 'print';
   if (drawMode) toggleDraw();
   notes[current] = document.getElementById('noteArea').value;
-  document.body.className = 'print-mode' + (pageBreakOn ? ' page-break-on' : '');
+  document.body.classList.remove('slide-mode');
+  document.body.classList.add('print-mode');
+  document.body.classList.toggle('page-break-on', pageBreakOn);
   document.getElementById('modeToggle').innerHTML = '<svg class="ic"><use href="#i-monitor"/></svg> スライド表示';
   document.getElementById('modeToggle').style.display = '';
 
@@ -1982,7 +1990,7 @@ function enterPrintMode() {
     }
 
     const isSectionTitle = s.html.includes('section-title-big');
-    const margin = s.printMargin || 80;  // default 80px, editable per slide
+    const margin = s.printMargin;  // data-print-margin（未指定なら 80px、0 ならメモ欄なし）
 
     // 書き込み欄が非常に大きい（1ページに収まらない）スライドだけは途中で改ページを許す
     const tooTall = margin >= 600;
@@ -1993,7 +2001,7 @@ function enterPrintMode() {
     if (s.title && s.title !== 'Note') html += `<div class="frame-title">${s.title}</div>`;
     html += s.html;
     html += '</div>';
-    if (!isSectionTitle) {
+    if (!isSectionTitle && margin > 0) {
       html += `<div class="print-note-area" style="min-height:${margin}px"></div>`;
     }
     html += '</div>';
@@ -2045,7 +2053,8 @@ function enterPrintMode() {
 
 function enterSlideMode() {
   mode = 'slide';
-  document.body.className = 'slide-mode';
+  document.body.classList.remove('print-mode', 'page-break-on');
+  document.body.classList.add('slide-mode');
   document.getElementById('modeToggle').innerHTML = '<svg class="ic"><use href="#i-printer"/></svg> 印刷用表示';
 
   const area = document.getElementById('slideArea');
@@ -2479,7 +2488,7 @@ document.addEventListener('DOMContentLoaded', () => {
     printHide: t.dataset.print === 'false',   // data-print="false"：印刷用表示に出さない（授業回の区切りなど）
     html: t.innerHTML,
     is_note: t.dataset.note === 'true',
-    printMargin: parseInt(t.dataset.printMargin) || 80,
+    printMargin: isNaN(parseInt(t.dataset.printMargin)) ? 80 : parseInt(t.dataset.printMargin),   // 0 はメモ欄なし
     id: t.dataset.id || '',
     text: t.content.textContent.replace(/\s+/g, ''),
   }));
@@ -6080,5 +6089,6 @@ $$\frac{w}{MP_L}= \frac{r}{MP_K} \Rightarrow \frac{MP_K}{MP_L}= \frac{r}{w}$$
 </div>
 </template>
 
+<script src="slide-print.js"></script>
 </body>
 </html>

@@ -1,0 +1,78 @@
+/* ═══════════════════════════════════════════════════════════════
+   slide-print.css — 印刷用表示（ハンドアウト）の追加設定（micro_MG.html 用）
+   micro_MG.html の <style> の後で読み込む。
+   nuce-slides/2027/slide-print.css をもとに，micro_MG に独自の仕組みがあるもの
+   （QR の配置・パートごとの改ページ・2 列の並び・スライドの間の余白）は除いてある。
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 用紙と余白 */
+@page { size: A4; margin: 15mm 12mm; }
+
+/* タイトルだけがページ末尾に取り残されないようにする */
+.print-slide .frame-title,
+.print-slide .section-badge { break-after: avoid; page-break-after: avoid; }
+
+@media print {
+  /* 画面用のボタンを紙に出さない（fixed の要素は全ページに出てしまう） */
+  .mode-toggle, .page-break-toggle, .fab-pen, .hints, .tour-start { display: none !important; }
+
+  /* 空欄・キーワードの背景色を印刷する（既定では背景が落ちて空欄の位置が分からなくなる） */
+  body.print-mode .phantom,
+  body.print-mode .keyword {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  /* モノクロ印刷でも空欄の枠が見えるように濃くする */
+  body.print-mode .phantom { border-color: #6b7280; }
+
+  /* スライド表示のまま印刷したとき：今のスライドではなく案内を出す */
+  body.slide-mode > * { display: none !important; }
+  body.slide-mode::before {
+    content: "このページを印刷するには、表紙の「印刷用表示」ボタンでハンドアウトに切り替えてから印刷してください（Ctrl+P / ⌘P で自動的に切り替わります）。";
+    display: block; padding: 40px 20px; font-size: 14pt; line-height: 1.8; color: #000;
+  }
+}
+
+/* 板書の再生中に印刷用表示へ切り替えても，スライド表示に戻るボタンを出す */
+@media screen { body.print-mode.sb-playing .mode-toggle { display:inline-flex !important; } }
+
+/* 行間：スライド用の広い間隔は紙では間延びするので詰める（メモ欄 data-print-margin はそのまま） */
+body.print-mode .print-slide li { margin: 0.45em 0; }
+body.print-mode .print-slide li.spacer { height: 0.4em; }
+body.print-mode .print-slide .frame-title { margin-bottom: 6px; }
+body.print-mode .print-slide mjx-container[display="true"] { margin: 0.5em 0; }
+body.print-mode .print-slide .math-display { margin: 6px 0; }
+
+/* slide-print.js が印刷直前に数式の幅を測るときだけ，スライドの幅を印刷幅（A4 − 左右余白）にし，
+   2 列も印刷と同じく横に並べる（画面の幅が狭いと縦に並んだまま測ってしまうため） */
+body.print-mode.print-measure .print-slide { max-width: 186mm; }
+body.print-mode.print-measure .columns:not(.print-stack) { flex-direction: row; gap: 24px; }
+body.print-mode.print-measure .columns:not(.print-stack) > .column + .column {
+  border-left: 1px solid var(--border); padding-left: 24px; border-top: none; padding-top: 0;
+}
+/* 印刷では数式を切らずに見せる（はみ出す数式は slide-print.js が縮小する） */
+@media print { body.print-mode .print-slide .math-display { overflow: visible; } }
+/* ─── 配布用 PDF のダウンロードボタン（slide-print.js が作る） ─── */
+.pdf-download-box {
+  position: fixed; bottom: 12px; right: 12px; z-index: 200;
+  display: flex; gap: 8px;
+}
+.pdf-download {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--header-bg); color: #fff; text-decoration: none;
+  padding: 8px 16px; border-radius: 6px; font-size: 13px; line-height: 1.2;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.pdf-download:hover { color: #fff; filter: brightness(1.15); }
+.pdf-download svg { width: 18px; height: 18px; flex: none; }   /* 「印刷用表示」ボタンと高さをそろえる */
+/* 表紙（1 枚目）だけに出す。印刷用表示ではヘッダーのボタンを使う */
+/* 表紙（1 枚目）だけに出すのは slide-print.js が切り替える。板書の再生中・印刷用表示では出さない */
+body.print-mode .pdf-download-box,
+body.sb-playing .pdf-download-box { display: none !important; }
+.print-header .pdf-download-inline {
+  display: inline-flex; align-items: center; gap: 4px; vertical-align: middle;
+  margin: 8px 0 0 6px; padding: 4px 12px; font-size: 12px; text-decoration: none;
+  border: 1px solid #ccc; border-radius: 4px; background: #f5f5f5; color: #333;
+}
+.print-header .pdf-download-inline:hover { background: #e8e8e8; }
+.print-header .page-break-toggle, .print-header .pdf-download-inline { vertical-align: top; line-height: 1.4; }
+@media print { .pdf-download-box, .pdf-download-inline { display: none !important; } }
