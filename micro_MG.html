@@ -295,11 +295,15 @@ img { -webkit-user-drag:none; -webkit-touch-callout:none; -webkit-user-select:no
 }
 /* Slides carrying a single figure and almost no text can go bigger. */
 .tikz-figure.wide img { max-height:clamp(240px, 48vh, 640px); }
+/* Two figures stacked in one column: each gets half the usual height. */
+.tikz-figure.half { margin:4px 0; }
+.tikz-figure.half img { max-height:clamp(100px, 19vh, 250px); margin:4px auto; }
 /* Live broadcast: vh differs between devices and would shift everything below
    the figure, so the annotations no longer line up. Use a fixed height instead. */
 body.live-fixed .tikz-figure svg,
 body.live-fixed .tikz-figure img { max-height:400px; }
 body.live-fixed .tikz-figure.wide img { max-height:480px; }
+body.live-fixed .tikz-figure.half img { max-height:190px; }
 body.print-mode .tikz-figure svg,
 body.print-mode .tikz-figure img {
   max-height:340px;
@@ -5075,8 +5079,27 @@ $$q_{Ly}+q_{Ky}=e_{Ly}+e_{Ky}$$
 </div>
 </template>
 
+<template class="slide-data" data-title="エッジワースボックスと無差別曲線" data-section="複数財市場の均衡" data-note="false" data-print-margin="0">
+<div class="columns">
+<div class="column">
+<div class="tikz-figure half"><img src="img_micro/edgeworth-indiffL.svg" alt="エッジワースボックス上のレオンの無差別曲線"></div>
+<div class="tikz-figure half"><img src="img_micro/edgeworth-indiffK.svg" alt="エッジワースボックス上のケネスの無差別曲線"></div>
+</div>
+<div class="column"><div class="tikz-figure anim" style="--ar:720/580"><img src="img_micro/GE_indiffK_anime.svg" alt="ケネスの無差別曲線の描き方：180度回転してボックスに重ねる"></div></div>
+</div>
+</template>
+
 <template class="slide-data" data-lecture="2-7" data-title="" data-section="複数財市場の均衡" data-note="false" data-print-margin="0">
 <div class="section-title-big">厚生定理</div>
+</template>
+
+<template class="slide-data" data-title="無差別曲線とパレート効率性" data-section="複数財市場の均衡" data-note="false" data-print-margin="0">
+<div class="columns">
+<div class="column"><div class="tikz-figure anim" style="--ar:600/560"><img src="img_micro/GE_pareto_improve_anime.svg" alt="無差別曲線が交差する場合：パレート改善できる"></div>
+<p class="small" style="text-align:center">無差別曲線が交差 → パレート改善できる（効率的でない）</p></div>
+<div class="column"><div class="tikz-figure anim" style="--ar:600/560"><img src="img_micro/GE_pareto_efficient_anime.svg" alt="無差別曲線が接する場合：パレート効率的"></div>
+<p class="small" style="text-align:center">無差別曲線が接する → パレート効率的</p></div>
+</div>
 </template>
 
 <template class="slide-data" data-title="パレート効率的な配分" data-section="複数財市場の均衡" data-note="false" data-print-margin="0">
