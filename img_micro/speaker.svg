@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<!-- 話者アイコン（仮置きの鹿）。差し替えるときはこのファイルを同じ名前で置き換える -->
+<circle cx="60" cy="60" r="60" fill="#e0f2fe"/>
+<!-- 角 -->
+<g fill="none" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 40 C40 28 34 22 30 12 M38 27 L26 26 M35 20 L40 10"/>
+<path d="M76 40 C80 28 86 22 90 12 M82 27 L94 26 M85 20 L80 10"/>
+</g>
+<!-- 耳 -->
+<ellipse cx="27" cy="52" rx="13" ry="7" transform="rotate(-25 27 52)" fill="#c68a4e"/>
+<ellipse cx="93" cy="52" rx="13" ry="7" transform="rotate(25 93 52)" fill="#c68a4e"/>
+<ellipse cx="28" cy="52" rx="7" ry="3.5" transform="rotate(-25 28 52)" fill="#f3d2b3"/>
+<ellipse cx="92" cy="52" rx="7" ry="3.5" transform="rotate(25 92 52)" fill="#f3d2b3"/>
+<!-- 顔 -->
+<path d="M60 36 C80 36 86 52 82 70 C79 86 71 100 60 100 C49 100 41 86 38 70 C34 52 40 36 60 36 Z" fill="#c68a4e"/>
+<ellipse cx="60" cy="86" rx="14" ry="13" fill="#f3d2b3"/>
+<!-- 目・鼻・口 -->
+<circle cx="48" cy="62" r="4.5" fill="#2b1d12"/><circle cx="72" cy="62" r="4.5" fill="#2b1d12"/>
+<circle cx="49.5" cy="60.5" r="1.4" fill="#fff"/><circle cx="73.5" cy="60.5" r="1.4" fill="#fff"/>
+<ellipse cx="60" cy="80" rx="6" ry="4.2" fill="#2b1d12"/>
+<path d="M60 84 V89 M54 91 Q60 95 66 91" fill="none" stroke="#2b1d12" stroke-width="2" stroke-linecap="round"/>
+</svg>

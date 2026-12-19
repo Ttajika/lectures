@@ -381,6 +381,15 @@ body.print-mode a.lec-link { text-decoration:none; }
 .slide-content.is-divider .divider-eyebrow .lec-date { font-size:14px; color:rgba(255,255,255,0.75); margin-left:-4px; align-self:center; }
 .slide-content.is-divider .cover-sub { font-size:18px; color:rgba(255,255,255,0.7); margin-top:14px; }
 .slide-content.is-divider .cover-author { font-size:16px; color:#fff; margin-top:40px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.2); display:inline-block; }
+/* 話者アイコン：声の主を示す．板書（音声）の再生中は縁が脈打つ */
+.slide-content.is-divider .cover-author { display:inline-flex; align-items:center; gap:14px; }
+.speaker-icon { width:56px; height:56px; border-radius:50%; flex:none; box-shadow:0 0 0 2px rgba(255,255,255,0.35); }
+body.sb-speaking .speaker-icon { animation:speaker-pulse 1.4s ease-in-out infinite; }
+@keyframes speaker-pulse {
+  0%,100% { box-shadow:0 0 0 2px var(--accent-soft), 0 0 0 2px rgba(255,255,255,0); }
+  50%     { box-shadow:0 0 0 2px var(--accent-soft), 0 0 0 9px rgba(255,255,255,0.22); }
+}
+@media (prefers-reduced-motion: reduce) { body.sb-speaking .speaker-icon { animation:none; box-shadow:0 0 0 3px var(--accent-soft); } }
 .slide-content.is-divider .bookmark-btn { color:#fff; }
 @media screen and (max-width: 768px) { .slide-content.is-divider { padding:32px 20px; min-height:60vh; } }
 
@@ -1583,6 +1592,13 @@ function renderSlide(idx) {
   } else {
     html += s.html;
   }
+  // 各回の最初の扉には話者アイコン（img_micro/speaker.svg）と名前を出す．板書の再生中は縁が光る（body.sb-speaking）
+  if (isDivider && lecStart) {
+    const who = `<img class="speaker-icon" src="img_micro/speaker.webp" alt="">${(SLIDES[0].html.match(/class="cover-author">([^<]*)</) || [0, ''])[1]}`;
+    html = html.includes('class="cover-author"')
+      ? html.replace(/(<div class="cover-author">)[^<]*/, '$1' + who)
+      : html + `<div><div class="cover-author">${who}</div></div>`;
+  }
   el.innerHTML = html;
   renderMath(el);
   setupPhantoms(el);
@@ -2713,7 +2729,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li><a class="lec-link" href="?lecture=2-7" onclick="return goLecture('2-7')">純粋交換経済・厚生定理</a><span class="lec-date" data-lec="2-7"></span></li>
 <li><a class="lec-link" href="?lecture=2-8" onclick="return goLecture('2-8')">企業の行動・費用と利潤最大化条件</a><span class="lec-date" data-lec="2-8"></span></li>
 <li><a class="lec-link" href="?lecture=2-9" onclick="return goLecture('2-9')">損益分岐点・操業停止点</a><span class="lec-date" data-lec="2-9"></span></li>
-<li><a class="lec-link" href="?lecture=2-10" onclick="return goLecture('2-10')">費用曲線を作る生産関数</a><span class="lec-date" data-lec="2-10"></span></li>
+<li><a class="lec-link" href="?lecture=2-10" onclick="return goLecture('2-10')">費用曲線と生産関数</a><span class="lec-date" data-lec="2-10"></span></li>
 <li><a class="lec-link" href="?lecture=2-11" onclick="return goLecture('2-11')">売り方の設計：独占価格</a><span class="lec-date" data-lec="2-11"></span></li>
 <li><a class="lec-link" href="?lecture=2-12" onclick="return goLecture('2-12')">売り方の設計：価格差別</a><span class="lec-date" data-lec="2-12"></span></li>
 <li><a class="lec-link" href="?lecture=2-13" onclick="return goLecture('2-13')">売り方の設計：オークション</a><span class="lec-date" data-lec="2-13"></span></li>
@@ -2744,10 +2760,9 @@ document.addEventListener('DOMContentLoaded', () => {
 </div>
 <div class="column">
 <ul>
-<li>持ち物：筆記具，計算用紙，講義スライド</li>
+<li>講義資料の使い方</li>
 <li class="sub-item">スライドに板書や理解したことなどを書き込むこと</li>
 <li class="sub-item">書き込みはLMSで配布するPDFに（Web版にも書き込めるが，ログインしないとブラウザによって消えることがある）</li>
-<li class="sub-item">必ず書き込むための時間を取るので，聴くことと書くことは同時にやらない方が良い．</li>
 <li>この講義はオンデマンド授業です．</li>
 </ul>
 </div>
@@ -2764,7 +2779,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <li>小テストは選択式か計算問題</li>
 <li class="sub-item">小テストはManabaで出題</li>
 <li class="sub-item">小テストに何を用いても何回チャレンジしても良い（最高点のみが成績に加算）</li>
-<li>発言点は授業１回あたり最大1点，ただし授業内容に関係するものとする（事実上の出席点）</li>
+<li>発言点は授業１回あたり最大1点，ただし授業内容に関係するものとする</li>
 </ul>
 </div>
 <div class="column">
@@ -3038,7 +3053,7 @@ $$\text{効用}=\text{便益}-\text{費用}$$
 </template>
 
 
-<template class="slide-data" data-title="埋没費用の誤謬の恩恵" data-section="意思決定" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="埋没費用の誤謬の恩恵" data-section="意思決定" data-note="false" data-print-margin="100">
 <ul>
 <li>〈発展〉 合理的でない人にとっては埋没費用を気にする方が良い場合も...</li>
 <li class="sub-item">例: 事前の自分にとっては運動した方が良いのでジムの会員になるが，事後の自分はめんどうで行きたくない．ジムの会費は埋没費用．</li>
@@ -3159,8 +3174,8 @@ $$\text{効用}=\text{便益}-\text{費用}$$
 </div>
 </template>
 
-<template class="slide-data" data-title="市場均衡" data-section="需要と供給" data-note="false" data-print-margin="0">
-<div class="columns">
+<template class="slide-data" data-title="市場均衡" data-section="需要と供給" data-note="false" data-print-margin="80">
+<div class="columns print-stack">
 <div class="column">
 <div class="tikz-figure"><img src="img_micro/fig_eq_discrete.svg" alt="市場均衡"></div>
 </div>
@@ -3603,7 +3618,7 @@ $$\text{需要の価格弾力性}= -\frac{\text{需要量の変化率}}{\text{�
 <div class="section-title-big">市場均衡分析の応用</div>
 </template>
 
-<template class="slide-data" data-title="市場均衡分析の応用例① 最低賃金制度" data-section="需要と供給" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="市場均衡分析の応用例① 最低賃金制度" data-section="需要と供給" data-note="false" data-print-margin="300">
 <div class="columns">
 <div class="column">
 <ul>
@@ -3717,7 +3732,7 @@ $$\text{需要の価格弾力性}= -\frac{\text{需要量の変化率}}{\text{�
 </div>
 </template>
 
-<template class="slide-data" data-title="課税の効果のつづき③ どの財に課税すべきか?" data-section="需要と供給" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="課税の効果のつづき③ どの財に課税すべきか?" data-section="需要と供給" data-note="false" data-print-margin="100">
 <ul>
 <li>需要曲線の傾き（弾力性）に注目</li>
 </ul>
@@ -3783,7 +3798,7 @@ $$\text{需要の価格弾力性}= -\frac{\text{需要量の変化率}}{\text{�
 <div class="section-title-big">外部性</div>
 </template>
 
-<template class="slide-data" data-title="外部性" data-section="市場の失敗" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="外部性" data-section="市場の失敗" data-note="false" data-print-margin="100">
 <ul>
 <li>他人の行動が自分の効用に直接影響を与えるとき，<span class="keyword">外部性</span>があると言う．</li>
 <li class="sub-item">例：</li>
@@ -3914,7 +3929,7 @@ $$\text{需要の価格弾力性}= -\frac{\text{需要量の変化率}}{\text{�
 <div class="section-title-big">情報の非対称性</div>
 </template>
 
-<template class="slide-data" data-title="情報の非対称性" data-section="市場の失敗" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="情報の非対称性" data-section="市場の失敗" data-note="false" data-print-margin="150">
 <div class="columns">
 <div class="column">
 <ul>
@@ -3982,7 +3997,7 @@ $$\text{需要の価格弾力性}= -\frac{\text{需要量の変化率}}{\text{�
 </template>
 
 <template class="slide-data" data-title="カルテル" data-section="市場の失敗" data-note="false" data-print-margin="300">
-<div class="columns">
+<div class="columns print-stack">
 <div class="column">
 <ul>
   <li>今までの設定：価格受容者</li>
@@ -4006,6 +4021,7 @@ $$\text{需要の価格弾力性}= -\frac{\text{需要量の変化率}}{\text{�
 <ul>
 <li>カルテルがないときの図</li>
 </ul>
+<div class="print-space"></div>
 </div>
 </div>
 <hr class="divider">
@@ -4679,7 +4695,7 @@ $$\text{需要の価格弾力性}= -\frac{\text{需要量の変化率}}{\text{�
 </div>
 </template>
 
-<template class="slide-data" data-title="注意：図の横軸・縦軸" data-section="消費者の行動" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="注意：図の横軸・縦軸" data-section="消費者の行動" data-note="false" data-print-margin="200">
 <div class="columns">
 <div class="column"><ul><li>これまで</li></ul></div>
 <div class="column"><ul><li>消費者の行動の章，複数財市場の均衡の章では</li></ul></div>
@@ -4874,7 +4890,7 @@ $$\underbrace{MRS_{xy}=\frac{MU_x}{MU_y}}_{\text{$x$の$y$に対する限界代�
 </div>
 </template>
 
-<template class="slide-data" data-title="効用最大化条件・成り立たないケース" data-section="消費者の行動" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="効用最大化条件・成り立たないケース" data-section="消費者の行動" data-note="false" data-print-margin="300">
 </template>
 
 <template class="slide-data" data-lecture="2-4" data-title="" data-section="消費者の行動" data-note="false" data-print-margin="0">
@@ -5014,7 +5030,7 @@ $$\underbrace{MRS_{xy}=\frac{MU_x}{MU_y}}_{\text{$x$の$y$に対する限界代�
 </div>
 </template>
 
-<template class="slide-data" data-title="効用最大化問題の図示" data-section="消費者の行動" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="効用最大化問題の図示" data-section="消費者の行動" data-note="false" data-print-margin="300">
 <div class="columns">
 <div class="column"></div>
 <div class="column">
@@ -5246,7 +5262,7 @@ $$q_{Ly}+q_{Ky}=e_{Ly}+e_{Ky}$$
 </div>
 </template>
 
-<template class="slide-data" data-title="供給関数" data-section="企業の行動" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="供給関数" data-section="企業の行動" data-note="false" data-print-margin="200">
 <ul>
 <li>利潤最大化問題を解く．$C(q)=q^2$とする．</li>
 </ul>
@@ -5279,22 +5295,22 @@ $$q_{Ly}+q_{Ky}=e_{Ly}+e_{Ky}$$
 <ul>
 <li>総費用関数のより細かい構造を見る．例として$C(q)=q^2+q+5$</li>
 <li class="sub-item"><span class="keyword">可変費用</span>とは</li>
-<li class="spacer"></li>
-<li class="spacer"></li>
+<li class="spacer print-tall"></li>
+<li class="spacer print-tall"></li>
 <li class="sub-item"><span class="keyword">固定費用</span>とは</li>
-<li class="spacer"></li>
-<li class="spacer"></li>
+<li class="spacer print-tall"></li>
+<li class="spacer print-tall"></li>
 </ul>
 </div>
 <div class="column">
 <ul>
 <li>経済学における短期と長期</li>
 <li class="sub-item">短期とは</li>
-<li class="spacer"></li>
-<li class="spacer"></li>
+<li class="spacer print-tall"></li>
+<li class="spacer print-tall"></li>
 <li class="sub-item">長期とは</li>
-<li class="spacer"></li>
-<li class="spacer"></li>
+<li class="spacer print-tall"></li>
+<li class="spacer print-tall"></li>
 <li>固定費用 $\neq$ 埋没費用</li>
 </ul>
 </div>
@@ -5306,20 +5322,20 @@ $$q_{Ly}+q_{Ky}=e_{Ly}+e_{Ky}$$
 <div class="section-title-big">損益分岐点・操業停止点</div>
 </template>
 
-<template class="slide-data" data-title="損益分岐点" data-section="企業の行動" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="損益分岐点" data-section="企業の行動" data-note="false" data-print-margin="100">
 <ul>
 <li>どのようなときに利益が黒字か（赤字か）？</li>
 <li class="sub-item arrow">→ <span class="keyword">損益分岐点</span>を求める．</li>
 <li>黒字と赤字の境目＝利潤が0の条件は</li>
-<li class="spacer"></li>
-<li class="spacer"></li>
+<li class="spacer print-tall"></li>
+<li class="spacer print-tall"></li>
 <li class="sub-item">損益分岐点での価格は</li>
-<li class="spacer"></li>
-<li class="spacer"></li>
+<li class="spacer print-tall"></li>
+<li class="spacer print-tall"></li>
 <li>利潤最大化条件（<a class="lec-link" href="?lecture=2-8" onclick="return goSlideTitle('利潤最大化の一階条件')">第8回を参照</a>）を使うと...</li>
-<li class="spacer"></li>
-<li class="spacer"></li>
-<li class="spacer"></li>
+<li class="spacer print-tall"></li>
+<li class="spacer print-tall"></li>
+<li class="spacer print-tall"></li>
 </ul>
 </template>
 
@@ -5532,7 +5548,7 @@ $$C(q)= w\cdot L^*(q,\bar K)+r\cdot \bar K$$
 </div>
 </template>
 
-<template class="slide-data" data-title="限界生産物" data-section="企業の行動" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="限界生産物" data-section="企業の行動" data-note="false" data-print-margin="120">
 <ul>
 <li>$f(K,L)$: $(K,L)$という生産計画のときの生産量</li>
 <li class="sub-item">$MP_L$: 労働の<span class="keyword">限界生産物</span></li>
@@ -5557,7 +5573,7 @@ $$C(q)= w\cdot L^*(q,\bar K)+r\cdot \bar K$$
 </div>
 </template>
 
-<template class="slide-data" data-title="技術的限界代替率と要素価格比" data-section="企業の行動" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="技術的限界代替率と要素価格比" data-section="企業の行動" data-note="false" data-print-margin="100">
 <div class="columns">
 <div class="column">
 <ul>
@@ -5574,7 +5590,7 @@ $$\frac{w}{MP_L}= \frac{r}{MP_K} \Rightarrow \frac{MP_K}{MP_L}= \frac{r}{w}$$
 </div>
 </template>
 
-<template class="slide-data" data-title="長期と短期の費用曲線" data-section="企業の行動" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="長期と短期の費用曲線" data-section="企業の行動" data-note="false" data-print-margin="300">
 <div class="columns">
 <div class="column">
 <ul>
@@ -5970,7 +5986,7 @@ $$\frac{w}{MP_L}= \frac{r}{MP_K} \Rightarrow \frac{MP_K}{MP_L}= \frac{r}{w}$$
 </table>
 </template>
 
-<template class="slide-data" data-title="2位価格オークション" data-section="売り方の設計" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="2位価格オークション" data-section="売り方の設計" data-note="false" data-print-margin="80">
 <ul>
 <li>各入札者$i$は入札額$b_i$を書いて出す（他の人の額は見えない）</li>
 <li>いちばん高い額の人が<span class="keyword">落札</span></li>
@@ -5998,7 +6014,7 @@ $$\frac{w}{MP_L}= \frac{r}{MP_K} \Rightarrow \frac{MP_K}{MP_L}= \frac{r}{w}$$
 </ul>
 </template>
 
-<template class="slide-data" data-title="1位価格オークションとの違い" data-section="売り方の設計" data-note="false" data-print-margin="0">
+<template class="slide-data" data-title="1位価格オークションとの違い" data-section="売り方の設計" data-note="false" data-print-margin="80">
 <ul>
 <li>1位価格：自分の入札額を払う</li>
 <li class="sub-item">正直に30で落札するともうけ $0$</li>

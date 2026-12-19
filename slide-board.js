@@ -725,6 +725,7 @@
     }
     redrawTeacher();
     $('sbPlay').textContent = play.clock.paused ? '▶' : '⏸';
+    document.body.classList.toggle('sb-speaking', !play.clock.paused);   // 話者アイコンを光らせる
     if (!seeking) $('sbSeek').value = play.duration ? Math.round(t / play.duration * 1000) : 0;
     $('sbTime').textContent = `${fmt(t)} / ${fmt(play.duration)}`;
     play.raf = requestAnimationFrame(loop);
@@ -741,7 +742,7 @@
     play.clock.pause();
     play = null;
     $('sbPlayer').classList.remove('show');
-    document.body.classList.remove('sb-playing', 'sb-bars');
+    document.body.classList.remove('sb-playing', 'sb-bars', 'sb-speaking');
     window.dispatchEvent(new Event('resize'));
     redrawTeacher();
   }

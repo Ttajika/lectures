@@ -76,3 +76,14 @@ body.sb-playing .pdf-download-box { display: none !important; }
 .print-header .pdf-download-inline:hover { background: #e8e8e8; }
 .print-header .page-break-toggle, .print-header .pdf-download-inline { vertical-align: top; line-height: 1.4; }
 @media print { .pdf-download-box, .pdf-download-inline { display: none !important; } }
+
+/* ─── 書き込み用の余白（印刷用表示だけ） ─── */
+/* 印刷用表示でだけ現れる空白。図を描く場所を列の中に確保する */
+.print-space { display: none; }
+body.print-mode .print-space { display: block; height: 260px; }
+/* 定義などを文で書き込む行：印刷では spacer を広げる */
+body.print-mode .print-slide li.spacer.print-tall { height: 1.7em; }
+
+/* ─── 章扉・パート見出しをページ末尾に取り残さない（次のスライドと同じページに置く） ─── */
+.print-slide.print-slide-title,
+.print-part-head { break-after: avoid; page-break-after: avoid; }
